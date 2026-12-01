@@ -90,7 +90,9 @@ async function migrateStorage () {
 const secrets = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'secrets.local.json'), 'utf8')) } catch { return {} } })()
 ipcMain.on('mal-client-id', e => { e.returnValue = process.env.MAL_CLIENT_ID || secrets.malClientId || '' })
 setupAniList(process.env.ANILIST_CLIENT_ID || secrets.anilistClientId || '', () => win)
-const discord = createDiscord(process.env.DISCORD_CLIENT_ID || secrets.discordClientId || '')
+// Off for now: the Discord app's owner account was compromised. With no id it never connects. To bring it back, pass
+// process.env.DISCORD_CLIENT_ID || secrets.discordClientId || '' here and set DISCORD to true in ui/app.js.
+const discord = createDiscord('')
 ipcMain.on('discord', (_, now) => discord.set(now))
 
 // Backstop in case WebRTC peers come back (they're switched off below): they raise late errors when their torrent is

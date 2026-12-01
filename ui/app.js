@@ -11,6 +11,8 @@ import { rank, diverse, taste } from './recommend.js'
 import { pickSeries, chapterRows, titlesOf } from './manga.js'
 import { openReader } from './reader.js'
 
+const DISCORD = false // off for now, see createDiscord in main.js
+
 
 const $app = document.getElementById('app')
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -1269,8 +1271,8 @@ function settingsPage () {
     ${hasMpv ? '' : `<p class="err">${t('mpv is missing from this installation, so the built-in player is used.')}</p>`}
     <h3>${t('Notifications')}</h3>
     <label class="check"><input type="checkbox" data-notify ${load('notify', true) ? 'checked' : ''}> ${t('Tell me when a new episode of a show I follow is out (checked every 30 minutes while Kotakbase is open)')}</label>
-    <h3>Discord</h3>
-    <label class="check"><input type="checkbox" data-discord ${load('discord', true) ? 'checked' : ''}> ${t("Show what I'm watching on my Discord profile (needs the Discord desktop app)")}</label>
+    ${DISCORD ? `<h3>Discord</h3>
+    <label class="check"><input type="checkbox" data-discord ${load('discord', true) ? 'checked' : ''}> ${t("Show what I'm watching on my Discord profile (needs the Discord desktop app)")}</label>` : ''}
     <h3>${t('Closing the window')}</h3>
     <label class="check"><input type="checkbox" data-tray ${load('closeToTray', true) ? 'checked' : ''}> ${t('Keep Kotakbase running in the tray when the window is closed (quit from its tray icon). Turn off to quit on close.')}</label>
     <h3>AniList</h3>
@@ -2187,7 +2189,7 @@ function togetherPage () {
 let nowPlaying = null
 setInterval(() => {
   const p = player.current()
-  window.native.discord(p && nowPlaying && load('discord', true) ? { ...nowPlaying, paused: p.video.paused, time: p.video.currentTime, duration: p.video.duration } : null)
+  window.native.discord(DISCORD && p && nowPlaying && load('discord', true) ? { ...nowPlaying, paused: p.video.paused, time: p.video.currentTime, duration: p.video.duration } : null)
 }, 5000)
 
 // ---- routing + shared clicks ----
@@ -2452,7 +2454,7 @@ function setup () {
       <label class="field"><span>${t('Language')}</span><select data-set="language">${options([['', t('System ({language})', { language: LANGUAGES[pickLanguage(null, navigator.languages)] })], ...Object.entries(LANGUAGES)], load('language', ''))}</select></label>
       <label class="field"><span>${t('Audio language')}</span><select data-set="audio">${options(langs, choice.audio)}</select></label>
       <label class="field"><span>${t('Subtitle language')}</span><select data-set="subs">${options([['', t('Off')], [SIGNS, t('Signs & Songs')], ...langs], subs())}</select></label>
-      <label class="check"><input type="checkbox" data-set="discord" ${choice.discord ? 'checked' : ''}> ${t("Show what I'm watching on my Discord profile (needs the Discord desktop app)")}</label>
+      ${DISCORD ? `<label class="check"><input type="checkbox" data-set="discord" ${choice.discord ? 'checked' : ''}> ${t("Show what I'm watching on my Discord profile (needs the Discord desktop app)")}</label>` : ''}
       <label class="check"><input type="checkbox" data-set="tray" ${choice.tray ? 'checked' : ''}> ${t('Keep Kotakbase running in the tray when the window is closed (quit from its tray icon). Turn off to quit on close.')}</label>
       <div class="welcome-actions"><button class="btn" data-next>${t('Continue')}</button></div>
     </div>`
